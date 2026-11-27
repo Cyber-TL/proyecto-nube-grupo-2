@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ferretería "El Constructor" | ADSO 3409609</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="navbar">
+    <div class="navbar-brand">
+      <!-- Logo corporativo propio de Ferretería "El Constructor" (reemplazable por tu imagen local) -->
+      <svg class="brand-logo" viewBox="0 0 48 48" width="42" height="42" aria-label="Logo Ferretería El Constructor">
+        <rect x="2" y="2" width="44" height="44" rx="10" fill="#f59e0b" />
+        <path d="M16 14h6v8h10v-8h6v20h-6v-8H22v8h-6V14z" fill="#0f2942" />
+      </svg>
+      <div>
+        <span class="brand-title">Ferretería "El Constructor"</span>
+        <span class="brand-subtitle">ADSO 3409609 · Colección herramientas</span>
+      </div>
+    </div>
+
+    <nav class="navbar-links" aria-label="Navegación principal">
+      <button type="button" class="nav-btn active" data-filter="todos">Catálogo</button>
+      <button type="button" class="nav-btn" data-filter="disponibles">Disponibles</button>
+      <button type="button" class="nav-btn" data-filter="agotados">Agotados</button>
+      <button type="button" class="nav-btn nav-btn-accent" id="btn-abrir-formulario">
+        Agregar Herramienta
+      </button>
+    </nav>
+
+    <div class="navbar-counter" title="Total de registros en MongoDB Atlas (herramientas)">
+      <span id="contador-total">0</span>
+      <small>Herramientas</small>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <!-- Formulario de registro: inicia oculto y deshabilitado según Requerimiento 3 -->
+    <section class="form-panel oculto" id="seccion-formulario" aria-hidden="true">
+      <div class="form-header">
+        <div>
+          <h2>Nueva Herramienta</h2>
+          <p class="form-help">Registra un producto indicando la URL pública de su imagen.</p>
+        </div>
+        <button type="button" class="btn btn-secondary" id="btn-cancelar-formulario">
+          Cancelar / Volver al Catálogo
+        </button>
+      </div>
+
+      <form id="form-herramienta">
+        <div class="form-group">
+          <label for="producto">Producto</label>
+          <input
+            type="text"
+            id="producto"
+            name="producto"
+            placeholder="Ej. Taladro percutor 1/2"
+            minlength="2"
+            required
+            disabled
+          />
+        </div>
+
+        <div class="form-group">
+          <label for="marca">Marca</label>
+          <input
+            type="text"
+            id="marca"
+            name="marca"
+            placeholder="Ej. DeWalt / Bosch / Truper"
+            required
+            disabled
+          />
+        </div>
+
+        <div class="form-group">
+          <label for="precio_unitario">Precio unitario</label>
+          <input
+            type="number"
+            id="precio_unitario"
+            name="precio_unitario"
+            step="0.01"
+            min="1"
+            placeholder="Ej. 285000"
+            required
+            disabled
+          />
+        </div>
+
+        <div class="form-group">
+          <label for="imagen_url">URL de la imagen (imagen_url)</label>
+          <input
+            type="url"
+            id="imagen_url"
+            name="imagen_url"
+            placeholder="https://images.unsplash.com/photo-..."
+            required
+            disabled
+          />
+          <div id="preview-imagen" class="preview-box" aria-live="polite">
+            <span class="preview-placeholder">Vista previa de la imagen</span>
+          </div>
+        </div>
+
+        <div class="form-group checkbox-group">
+          <input type="checkbox" id="en_stock" name="en_stock" checked disabled />
+          <label for="en_stock">En stock (Disponible para venta)</label>
+        </div>
+
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary" id="btn-guardar" disabled>
+            Guardar Herramienta
+          </button>
+        </div>
+      </form>
+    </section>
+
+    <!-- Catálogo en Tarjetas -->
+    <section class="catalog-panel" id="seccion-catalogo">
+      <div class="catalog-header">
+        <h1 id="titulo-vista">Catálogo de Herramientas</h1>
+        <span id="subtitulo-filtro" class="filter-badge">Mostrando todos los registros</span>
+      </div>
+
+      <div id="mensaje-estado" class="status-message" role="status" aria-live="polite"></div>
+
+      <div id="cards-grid" class="cards-grid"></div>
+
+      <div id="estado-vacio" class="empty-state hidden">
+        No hay herramientas para mostrar en este filtro.
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    Ferretería "El Constructor" · FastAPI + MongoDB Atlas + Render + Vercel · SENA CBA Mosquera
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
