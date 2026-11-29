@@ -1,5 +1,8 @@
 // Cambia esta URL a tu servicio en Render al desplegar (ej. "https://tu-api.onrender.com")
-const API_BASE = "http://127.0.0.1:8000";
+const API_BASE =
+  window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1"
+    ? "http://127.0.0.1:8000"
+    : "https://proyecto-nube-grupo-2.onrender.com";
 const API_HERRAMIENTAS = `${API_BASE}/api/herramientas`;
 
 const IMAGEN_POR_DEFECTO =
