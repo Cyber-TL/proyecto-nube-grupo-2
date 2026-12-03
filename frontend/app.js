@@ -1,8 +1,9 @@
-// Cambia esta URL a tu servicio en Render al desplegar (ej. "https://tu-api.onrender.com")
 const API_BASE =
   window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1"
     ? "http://127.0.0.1:8000"
     : "https://proyecto-nube-grupo-2.onrender.com";
+
+const API_ALIADO_URL = "https://api-hogar-llave-grupo-7.onrender.com/api/propiedades";
 const API_HERRAMIENTAS = `${API_BASE}/api/herramientas`;
 
 const IMAGEN_POR_DEFECTO =
@@ -33,6 +34,7 @@ const previewImagen = document.getElementById("preview-imagen");
 
 const btnAbrirFormulario = document.getElementById("btn-abrir-formulario");
 const btnCancelarFormulario = document.getElementById("btn-cancelar-formulario");
+const btnIrAliados = document.getElementById("btn-ir-aliados");
 const navFilterButtons = document.querySelectorAll(".nav-btn[data-filter]");
 
 const cardsGrid = document.getElementById("cards-grid");
@@ -60,7 +62,7 @@ function mostrarMensaje(texto, esError = false) {
   mensajeEstado.className = `status-message ${esError ? "status-err" : "status-ok"}`;
 }
 
-// Control de vistas (Requerimiento 3)
+// Control de vistas
 function bloquearYOCultarFormulario() {
   formHerramienta.reset();
   checkboxStock.checked = true;
@@ -88,6 +90,18 @@ function habilitarYMostrarFormulario() {
 
 btnAbrirFormulario.addEventListener("click", habilitarYMostrarFormulario);
 btnCancelarFormulario.addEventListener("click", bloquearYOCultarFormulario);
+
+if (btnIrAliados) {
+  btnIrAliados.addEventListener("click", () => {
+    if (!seccionFormulario.classList.contains("oculto")) {
+      bloquearYOCultarFormulario();
+    }
+    const seccionAliados = document.getElementById("seccion-aliados");
+    if (seccionAliados) {
+      seccionAliados.scrollIntoView({ behavior: "smooth" });
+    }
+  });
+}
 
 // Vista previa en vivo de imagen_url
 inputImagenUrl.addEventListener("input", () => {
@@ -151,7 +165,7 @@ function renderizarTarjetas() {
   estadoVacio.classList.add("hidden");
 
   lista.forEach((item) => {
-    const id = item.id || item._id;
+    const id = escaparHTML(item.id || item._id || "");
     const urlImg = item.imagen_url ? escaparHTML(item.imagen_url) : IMAGEN_POR_DEFECTO;
 
     const card = document.createElement("article");
@@ -271,7 +285,6 @@ async function eliminarHerramienta(id) {
 // Filtros del Navbar
 navFilterButtons.forEach((btn) => {
   btn.addEventListener("click", () => {
-    // Si estaba abierto el formulario, volvemos al catálogo al filtrar
     if (!seccionFormulario.classList.contains("oculto")) {
       bloquearYOCultarFormulario();
     }
@@ -283,8 +296,94 @@ navFilterButtons.forEach((btn) => {
   });
 });
 
+// CONSUMO DE API EXTERNA (INTEROPERABILIDAD ENTRE SERVICIOS)
+async function cargarServiciosAliados() {
+  const contenedorAliados = document.getElementById("contenedor-aliados");
+  const estadoAliados = document.getElementById("estado-aliados");
+
+  if (!contenedorAliados || !estadoAliados) return;
+
+  estadoAliados.style.display = "block";
+  estadoAliados.textContent = "Consultando catálogo en vivo del servidor aliado...";
+  contenedorAliados.innerHTML = "";
+
+  try {
+    const respuesta = await fetch(API_ALIADO_URL);
+
+    if (!respuesta.ok) {
+      throw new Error(`El servidor aliado respondió con estado HTTP ${respuesta.status}`);
+    }
+
+    const datosExternos = await respuesta.json();
+    const listaPropiedades = Array.isArray(datosExternos)
+      ? datosExternos
+      : Array.isArray(datosExternos?.data)
+        ? datosExternos.data
+        : Array.isArray(datosExternos?.propiedades)
+          ? datosExternos.propiedades
+          : [];
+
+    if (listaPropiedades.length === 0) {
+      estadoAliados.textContent =
+        "El servicio aliado está en línea, pero aún no tiene registros publicados.";
+      return;
+    }
+
+    estadoAliados.style.display = "none";
+
+    const muestraAliados = listaPropiedades.slice(0, 4);
+
+    muestraAliados.forEach((item) => {
+      const titulo = escaparHTML(
+        item.titulo_anuncio || item.nombre || item.producto || item.titulo || "Propiedad Aliada"
+      );
+      const detalle = escaparHTML(
+        item.zona_ciudad || item.ubicacion || item.descripcion || "Disponible en red"
+      );
+      const valorRaw = item.canon_arriendo ?? item.precio ?? item.precio_unitario ?? "";
+      const valorFormateado =
+        valorRaw !== "" && !Number.isNaN(Number(valorRaw))
+          ? formatearPrecio(valorRaw)
+          : escaparHTML(valorRaw);
+      const imagen = item.imagen_url ? escaparHTML(item.imagen_url) : IMAGEN_POR_DEFECTO;
+
+      const tarjeta = document.createElement("article");
+      tarjeta.className = "card tarjeta-aliada";
+      tarjeta.innerHTML = `
+        <span class="etiqueta-origen">Aliado Externo</span>
+        <img
+          src="${imagen}"
+          alt="${titulo}"
+          class="card-img"
+          onerror="this.onerror=null;this.src='${IMAGEN_POR_DEFECTO}';"
+        />
+        <div class="card-body">
+          <h3>${titulo}</h3>
+          <p>${detalle}</p>
+          ${valorFormateado ? `<p class="precio"><strong>Valor:</strong> ${valorFormateado}</p>` : ""}
+        </div>
+      `;
+      contenedorAliados.appendChild(tarjeta);
+    });
+  } catch (error) {
+    console.error("Error de interoperabilidad con API aliada:", error);
+    estadoAliados.style.display = "block";
+    estadoAliados.innerHTML = `
+      No fue posible cargar los servicios aliados en este momento
+      (el servidor externo puede estar iniciando o hibernando).
+      <br><small>Detalle técnico: ${escaparHTML(error.message)}</small>
+    `;
+  }
+}
+
 // Inicialización al cargar el DOM
 document.addEventListener("DOMContentLoaded", () => {
   bloquearYOCultarFormulario();
   cargarHerramientas();
+  cargarServiciosAliados();
+
+  const btnRecargarAliados = document.getElementById("btn-recargar-aliados");
+  if (btnRecargarAliados) {
+    btnRecargarAliados.addEventListener("click", cargarServiciosAliados);
+  }
 });

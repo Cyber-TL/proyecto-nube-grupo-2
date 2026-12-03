@@ -1,15 +1,16 @@
 <!DOCTYPE html>
 <html lang="es">
+
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Ferretería "El Constructor" | ADSO 3409609</title>
   <link rel="stylesheet" href="styles.css" />
 </head>
+
 <body>
   <header class="navbar">
     <div class="navbar-brand">
-      <!-- Logo corporativo propio de Ferretería "El Constructor" (reemplazable por tu imagen local) -->
       <svg class="brand-logo" viewBox="0 0 48 48" width="42" height="42" aria-label="Logo Ferretería El Constructor">
         <rect x="2" y="2" width="44" height="44" rx="10" fill="#f59e0b" />
         <path d="M16 14h6v8h10v-8h6v20h-6v-8H22v8h-6V14z" fill="#0f2942" />
@@ -27,6 +28,9 @@
       <button type="button" class="nav-btn nav-btn-accent" id="btn-abrir-formulario">
         Agregar Herramienta
       </button>
+      <button type="button" class="nav-btn nav-btn-accent" id="btn-ir-aliados">
+        Servicios aliados
+      </button>
     </nav>
 
     <div class="navbar-counter" title="Total de registros en MongoDB Atlas (herramientas)">
@@ -36,7 +40,7 @@
   </header>
 
   <main class="workspace">
-    <!-- Formulario de registro: inicia oculto y deshabilitado según Requerimiento 3 -->
+    <!-- Formulario de registro: inicia oculto y deshabilitado -->
     <section class="form-panel oculto" id="seccion-formulario" aria-hidden="true">
       <div class="form-header">
         <div>
@@ -51,53 +55,25 @@
       <form id="form-herramienta">
         <div class="form-group">
           <label for="producto">Producto</label>
-          <input
-            type="text"
-            id="producto"
-            name="producto"
-            placeholder="Ej. Taladro percutor 1/2"
-            minlength="2"
-            required
-            disabled
-          />
+          <input type="text" id="producto" name="producto" placeholder="Ej. Taladro percutor 1/2" minlength="2" required
+            disabled />
         </div>
 
         <div class="form-group">
           <label for="marca">Marca</label>
-          <input
-            type="text"
-            id="marca"
-            name="marca"
-            placeholder="Ej. DeWalt / Bosch / Truper"
-            required
-            disabled
-          />
+          <input type="text" id="marca" name="marca" placeholder="Ej. DeWalt / Bosch / Truper" required disabled />
         </div>
 
         <div class="form-group">
           <label for="precio_unitario">Precio unitario</label>
-          <input
-            type="number"
-            id="precio_unitario"
-            name="precio_unitario"
-            step="0.01"
-            min="1"
-            placeholder="Ej. 285000"
-            required
-            disabled
-          />
+          <input type="number" id="precio_unitario" name="precio_unitario" step="0.01" min="1" placeholder="Ej. 285000"
+            required disabled />
         </div>
 
         <div class="form-group">
           <label for="imagen_url">URL de la imagen (imagen_url)</label>
-          <input
-            type="url"
-            id="imagen_url"
-            name="imagen_url"
-            placeholder="https://images.unsplash.com/photo-..."
-            required
-            disabled
-          />
+          <input type="url" id="imagen_url" name="imagen_url" placeholder="https://images.unsplash.com/photo-..."
+            required disabled />
           <div id="preview-imagen" class="preview-box" aria-live="polite">
             <span class="preview-placeholder">Vista previa de la imagen</span>
           </div>
@@ -131,6 +107,26 @@
         No hay herramientas para mostrar en este filtro.
       </div>
     </section>
+
+    <!-- SECCIÓN DE INTEROPERABILIDAD: CONSUMO DE API EXTERNA -->
+    <section id="seccion-aliados" class="seccion-externa">
+      <div class="encabezado-aliados">
+        <div>
+          <span class="badge-externo">API Externa Conectada</span>
+          <h2>Servicios Recomendados (Empresa Aliada)</h2>
+          <p>Información sincronizada en tiempo real desde el servidor público de nuestro aliado comercial.</p>
+        </div>
+        <button id="btn-recargar-aliados" class="btn btn-secondary" type="button">
+          Actualizar Aliados
+        </button>
+      </div>
+
+      <div id="estado-aliados" class="mensaje-estado">
+        Conectando con el servidor externo del aliado...
+      </div>
+
+      <div id="contenedor-aliados" class="grid-tarjetas"></div>
+    </section>
   </main>
 
   <footer class="footer">
@@ -139,4 +135,5 @@
 
   <script src="app.js"></script>
 </body>
+
 </html>
