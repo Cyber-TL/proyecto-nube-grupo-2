@@ -403,11 +403,24 @@ input:focus-visible {
   box-shadow: 0 6px 14px rgba(15, 23, 42, 0.08);
 }
 
-.card-main-img,
+/* Imágenes propias (herramientas con fondo blanco o cuadradas): se muestran completas sin recortar */
+.card-main-img {
+  width: 100%;
+  height: 200px;
+  object-fit: contain;
+  object-position: center;
+  padding: 0.75rem;
+  background-color: #ffffff;
+  border-bottom: 1px solid #f1f5f9;
+  display: block;
+}
+
+/* Imágenes de propiedades aliadas (fotografías apaisadas): llenan todo el marco */
 .card-img {
   width: 100%;
-  height: 180px;
+  height: 190px;
   object-fit: cover;
+  object-position: center;
   background-color: #e2e8f0;
   display: block;
 }
