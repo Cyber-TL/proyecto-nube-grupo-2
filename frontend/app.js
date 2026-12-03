@@ -331,7 +331,7 @@ async function cargarServiciosAliados() {
 
     estadoAliados.style.display = "none";
 
-    const muestraAliados = listaPropiedades.slice(0, 4);
+    const muestraAliados = listaPropiedades;
 
     muestraAliados.forEach((item) => {
       const titulo = escaparHTML(
